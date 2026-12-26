@@ -6,53 +6,74 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
 } from '@mui/material';
 
 import type {
   SightingSummary,
-  SightingType,
-  SightingReviewStatus,
 } from '../../types/sighting';
+
+import {
+  SIGHTING_TYPE_LABELS,
+  SIGHTING_STATUS_CONFIG,
+} from '../utils/sightingLabels';
+
+import type {
+  SightingSort,
+  SightingSortField,
+} from '../utils/sightingSorting';
 
 interface SightingsTableProps {
   sightings: readonly SightingSummary[];
+
+  sorting?: {
+    value: SightingSort;
+    onChange: (field: SightingSortField) => void;
+  };
+
+  emptyMessage?: string;
 }
 
-const typeLabels: Record<SightingType, string> = {
-  individual: 'Individuo',
-  nest: 'Nido',
-};
-
-const reviewStatusConfig: Record<
-  SightingReviewStatus,
+const columns: {
+  field: SightingSortField;
+  label: string;
+}[] = [
   {
-    label: string;
-    color: 'warning' | 'success' | 'error';
-  }
-> = {
-  pending_review: {
-    label: 'Pendiente',
-    color: 'warning',
+    field: 'id',
+    label: 'Referencia',
   },
-  validated: {
-    label: 'Validado',
-    color: 'success',
+  {
+    field: 'receivedAt',
+    label: 'Fecha de recepción',
   },
-  marked_for_discard: {
-    label: 'Marcado para descarte',
-    color: 'error',
+  {
+    field: 'type',
+    label: 'Tipo',
   },
-};
+  {
+    field: 'location',
+    label: 'Ubicación',
+  },
+  {
+    field: 'reviewStatus',
+    label: 'Estado',
+  },
+];
 
-const dateFormatter = new Intl.DateTimeFormat('es-ES', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  timeZone: 'Europe/Madrid',
-});
+const dateFormatter = new Intl.DateTimeFormat(
+  'es-ES',
+  {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Madrid',
+  },
+);
 
 export default function SightingsTable({
   sightings,
+  sorting,
+  emptyMessage = 'No hay avistamientos disponibles.',
 }: SightingsTableProps) {
   return (
     <TableContainer>
@@ -62,18 +83,49 @@ export default function SightingsTable({
       >
         <TableHead>
           <TableRow>
-            <TableCell>Referencia</TableCell>
-            <TableCell>Fecha de recepción</TableCell>
-            <TableCell>Tipo</TableCell>
-            <TableCell>Ubicación</TableCell>
-            <TableCell>Estado</TableCell>
+            {columns.map((column) => {
+              const active =
+                sorting?.value.field === column.field;
+
+              return (
+                <TableCell
+                  key={column.field}
+                  sortDirection={
+                    sorting && active
+                      ? sorting.value.direction
+                      : false
+                  }
+                >
+                  {sorting ? (
+                    <TableSortLabel
+                      active={active}
+                      direction={
+                        active
+                          ? sorting.value.direction
+                          : 'asc'
+                      }
+                      hideSortIcon={false}
+                      onClick={() =>
+                        sorting.onChange(column.field)
+                      }
+                    >
+                      {column.label}
+                    </TableSortLabel>
+                  ) : (
+                    column.label
+                  )}
+                </TableCell>
+              );
+            })}
           </TableRow>
         </TableHead>
 
         <TableBody>
           {sightings.map((sighting) => {
             const status =
-              reviewStatusConfig[sighting.reviewStatus];
+              SIGHTING_STATUS_CONFIG[
+                sighting.reviewStatus
+              ];
 
             return (
               <TableRow key={sighting.id} hover>
@@ -83,12 +135,12 @@ export default function SightingsTable({
 
                 <TableCell>
                   {dateFormatter.format(
-                    new Date(sighting.receivedAt)
+                    new Date(sighting.receivedAt),
                   )}
                 </TableCell>
 
                 <TableCell>
-                  {typeLabels[sighting.type]}
+                  {SIGHTING_TYPE_LABELS[sighting.type]}
                 </TableCell>
 
                 <TableCell>
@@ -109,8 +161,11 @@ export default function SightingsTable({
 
           {sightings.length === 0 && (
             <TableRow>
-              <TableCell colSpan={5} align="center">
-                No hay avistamientos disponibles.
+              <TableCell
+                colSpan={columns.length}
+                align="center"
+              >
+                {emptyMessage}
               </TableCell>
             </TableRow>
           )}

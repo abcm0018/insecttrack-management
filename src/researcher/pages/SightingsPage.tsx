@@ -1,32 +1,58 @@
 import { useState } from 'react';
 
-import { Box, Card, Typography } from '@mui/material';
-
+import {
+  Box,
+  Card,
+  Typography,
+} from '@mui/material';
 
 import SightingsFilters
   from '../components/SightingsFilters';
+
+import SightingsTable
+  from '../components/SightingsTable';
 
 import { mockSightings }
   from '../../mocks/sightings.mock';
 
 import {
   filterSightings,
+  countActiveFilters,
   INITIAL_FILTERS,
   type SightingFilterValues,
 } from '../utils/sightingFilters';
-import SightingsTable from '../components/SightingsTable';
+
+import {
+  sortSightings,
+  INITIAL_SORT,
+  type SightingSort,
+  type SightingSortField,
+} from '../utils/sightingSorting';
 
 export default function SightingsPage() {
-  const [search, setSearch] = useState('');
-
   const [filters, setFilters] =
     useState<SightingFilterValues>(INITIAL_FILTERS);
 
-  const sightings = filterSightings(
-    mockSightings,
-    search,
-    filters
+  const [sort, setSort] =
+    useState<SightingSort>(INITIAL_SORT);
+
+  const sightings = sortSightings(
+    filterSightings(mockSightings, filters),
+    sort,
   );
+
+  const handleSortChange = (
+    field: SightingSortField,
+  ) => {
+    setSort((previous) => ({
+      field,
+      direction:
+        previous.field === field &&
+        previous.direction === 'asc'
+          ? 'desc'
+          : 'asc',
+    }));
+  };
 
   return (
     <Box>
@@ -49,30 +75,27 @@ export default function SightingsPage() {
         </Typography>
       </Box>
 
-      {/* Buscador y filtros */}
+      {/* Barra de herramientas */}
       <SightingsFilters
-        search={search}
+        resultCount={sightings.length}
         filters={filters}
-        onSearchChange={setSearch}
         onFiltersChange={setFilters}
       />
 
-      {/* Número de resultados */}
-      <Box sx={{ mt: 3, mb: 2 }}>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-        >
-          {sightings.length}{' '}
-          {sightings.length === 1
-            ? 'avistamiento encontrado'
-            : 'avistamientos encontrados'}
-        </Typography>
-      </Box>
-
       {/* Listado */}
       <Card>
-        <SightingsTable sightings={sightings} />
+        <SightingsTable
+          sightings={sightings}
+          sorting={{
+            value: sort,
+            onChange: handleSortChange,
+          }}
+          emptyMessage={
+            countActiveFilters(filters) > 0
+              ? 'No se han encontrado avistamientos con los filtros seleccionados.'
+              : 'No hay avistamientos disponibles.'
+          }
+        />
       </Card>
     </Box>
   );

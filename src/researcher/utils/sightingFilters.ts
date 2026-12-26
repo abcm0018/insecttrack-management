@@ -5,6 +5,7 @@ import type {
 } from '../../types/sighting';
 
 export interface SightingFilterValues {
+  search: string;
   type: SightingType | 'all';
   reviewStatus: SightingReviewStatus | 'all';
   dateFrom: string;
@@ -12,6 +13,7 @@ export interface SightingFilterValues {
 }
 
 export const INITIAL_FILTERS: SightingFilterValues = {
+  search: '',
   type: 'all',
   reviewStatus: 'all',
   dateFrom: '',
@@ -33,12 +35,23 @@ const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
   day: '2-digit',
 });
 
+export function countActiveFilters(
+  filters: SightingFilterValues,
+): number {
+  return (
+    Number(Boolean(filters.search.trim())) +
+    Number(filters.type !== 'all') +
+    Number(filters.reviewStatus !== 'all') +
+    Number(Boolean(filters.dateFrom)) +
+    Number(Boolean(filters.dateTo))
+  );
+}
+
 export function filterSightings(
   sightings: readonly SightingSummary[],
-  search: string,
   filters: SightingFilterValues,
 ): SightingSummary[] {
-  const query = normalizeText(search);
+  const query = normalizeText(filters.search);
 
   return sightings
     .filter((sighting) => {
@@ -55,7 +68,7 @@ export function filterSightings(
         sighting.reviewStatus === filters.reviewStatus;
 
       const receivedDate = dateFormatter.format(
-        new Date(sighting.receivedAt)
+        new Date(sighting.receivedAt),
       );
 
       const matchesDateFrom =
@@ -74,8 +87,4 @@ export function filterSightings(
         matchesDateTo
       );
     })
-    .sort(
-      (a, b) =>
-        Date.parse(b.receivedAt) - Date.parse(a.receivedAt)
-    );
 }

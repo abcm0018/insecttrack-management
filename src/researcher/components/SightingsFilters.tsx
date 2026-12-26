@@ -1,5 +1,10 @@
 import { useState } from 'react';
 
+import type {
+  SxProps,
+  Theme,
+} from '@mui/material/styles';
+
 import {
   Box,
   Button,
@@ -8,6 +13,7 @@ import {
   InputAdornment,
   MenuItem,
   TextField,
+  Typography,
 } from '@mui/material';
 
 import SearchOutlinedIcon
@@ -18,20 +24,50 @@ import FilterListOutlinedIcon
 
 import {
   INITIAL_FILTERS,
+  countActiveFilters,
   type SightingFilterValues,
 } from '../utils/sightingFilters';
 
 interface SightingsFiltersProps {
-  search: string;
+  resultCount: number;
   filters: SightingFilterValues;
-  onSearchChange: (value: string) => void;
-  onFiltersChange: (filters: SightingFilterValues) => void;
+  onFiltersChange: (
+    filters: SightingFilterValues
+  ) => void;
+}
+
+function emptyDateStyles(
+  value: string,
+): SxProps<Theme> {
+  if (value) {
+    return {};
+  }
+
+  return {
+    '& .MuiInputBase-root': {
+      position: 'relative',
+    },
+
+    '& .MuiInputBase-root:not(:focus-within) input': {
+      color: 'transparent',
+      WebkitTextFillColor: 'transparent',
+    },
+
+    '& .MuiInputBase-root:not(:focus-within)::before': {
+      content: '"dd/mm/aaaa"',
+      position: 'absolute',
+      left: 14,
+      top: '50%',
+      transform: 'translateY(-50%)',
+      color: 'text.secondary',
+      pointerEvents: 'none',
+    },
+  };
 }
 
 export default function SightingsFilters({
-  search,
+  resultCount,
   filters,
-  onSearchChange,
   onFiltersChange,
 }: SightingsFiltersProps) {
   const [expanded, setExpanded] = useState(false);
@@ -39,24 +75,32 @@ export default function SightingsFilters({
   const [draftFilters, setDraftFilters] =
     useState<SightingFilterValues>(filters);
 
-  const activeFilters =
-    Number(filters.type !== 'all') +
-    Number(filters.reviewStatus !== 'all') +
-    Number(Boolean(filters.dateFrom)) +
-    Number(Boolean(filters.dateTo));
+  const activeFilters = countActiveFilters(filters);
 
   const invalidDateRange = Boolean(
     draftFilters.dateFrom &&
     draftFilters.dateTo &&
-    draftFilters.dateFrom > draftFilters.dateTo
+    draftFilters.dateFrom > draftFilters.dateTo,
   );
+
+  function updateFilter<
+    K extends keyof SightingFilterValues
+  >(
+    field: K,
+    value: SightingFilterValues[K],
+  ) {
+    setDraftFilters((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  }
 
   const handleToggle = () => {
     if (!expanded) {
       setDraftFilters(filters);
     }
 
-    setExpanded(!expanded);
+    setExpanded((previous) => !previous);
   };
 
   const handleApply = () => {
@@ -72,36 +116,26 @@ export default function SightingsFilters({
   };
 
   return (
-    <Card sx={{ p: 3 }}>
-      {/* Buscador y botón de filtros */}
+    <Box sx={{ mb: 2 }}>
+      {/* Barra de herramientas */}
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 2,
+          justifyContent: 'space-between',
           flexWrap: 'wrap',
+          gap: 2,
         }}
       >
-        <TextField
-          placeholder="Buscar por referencia o ubicación..."
-          value={search}
-          onChange={(event) =>
-            onSearchChange(event.target.value)
-          }
-          sx={{ flex: 1, minWidth: 200 }}
-          slotProps={{
-            htmlInput: {
-              'aria-label': 'Buscar avistamientos',
-            },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchOutlinedIcon />
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          {resultCount}{' '}
+          {resultCount === 1
+            ? 'avistamiento encontrado'
+            : 'avistamientos encontrados'}
+        </Typography>
 
         <Button
           variant="outlined"
@@ -111,15 +145,17 @@ export default function SightingsFilters({
           aria-controls="advanced-sighting-filters"
         >
           Filtros
-          {activeFilters > 0 ? ` (${activeFilters})` : ''}
+          {activeFilters > 0
+            ? ` (${activeFilters})`
+            : ''}
         </Button>
       </Box>
 
-      {/* Filtros avanzados */}
+      {/* Panel de filtros */}
       <Collapse in={expanded}>
-        <Box
+        <Card
           id="advanced-sighting-filters"
-          sx={{ mt: 3 }}
+          sx={{ mt: 2, p: 4 }}
         >
           <Box
             sx={{
@@ -129,29 +165,57 @@ export default function SightingsFilters({
                 sm: 'repeat(2, minmax(0, 1fr))',
                 lg: 'repeat(4, minmax(0, 1fr))',
               },
-              gap: 2,
+              rowGap: 3.5,
+              columnGap: 3,
             }}
           >
+            <TextField
+              label="Referencia o ubicación"
+              placeholder="Buscar avistamiento"
+              value={draftFilters.search}
+              size="medium"
+              onChange={(event) =>
+                updateFilter(
+                  'search',
+                  event.target.value,
+                )
+              }
+              sx={{ gridColumn: '1 / -1' }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchOutlinedIcon />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
             <TextField
               select
               label="Estado de revisión"
               value={draftFilters.reviewStatus}
               onChange={(event) =>
-                setDraftFilters((previous) => ({
-                  ...previous,
-                  reviewStatus:
-                    event.target.value as
-                      SightingFilterValues['reviewStatus'],
-                }))
+                updateFilter(
+                  'reviewStatus',
+                  event.target.value as
+                    SightingFilterValues['reviewStatus'],
+                )
               }
             >
-              <MenuItem value="all">Todos</MenuItem>
+              <MenuItem value="all">
+                Todos
+              </MenuItem>
+
               <MenuItem value="pending_review">
                 Pendiente
               </MenuItem>
+
               <MenuItem value="validated">
                 Validado
               </MenuItem>
+
               <MenuItem value="marked_for_discard">
                 Marcado para descarte
               </MenuItem>
@@ -162,33 +226,39 @@ export default function SightingsFilters({
               label="Tipo de avistamiento"
               value={draftFilters.type}
               onChange={(event) =>
-                setDraftFilters((previous) => ({
-                  ...previous,
-                  type:
-                    event.target.value as
-                      SightingFilterValues['type'],
-                }))
+                updateFilter(
+                  'type',
+                  event.target.value as
+                    SightingFilterValues['type'],
+                )
               }
             >
-              <MenuItem value="all">Todos</MenuItem>
+              <MenuItem value="all">
+                Todos
+              </MenuItem>
+
               <MenuItem value="individual">
                 Individuo
               </MenuItem>
-              <MenuItem value="nest">Nido</MenuItem>
+
+              <MenuItem value="nest">
+                Nido
+              </MenuItem>
             </TextField>
 
             <TextField
               type="date"
               label="Fecha desde"
               value={draftFilters.dateFrom}
+              sx={emptyDateStyles(draftFilters.dateFrom)}
               slotProps={{
                 inputLabel: { shrink: true },
               }}
               onChange={(event) =>
-                setDraftFilters((previous) => ({
-                  ...previous,
-                  dateFrom: event.target.value,
-                }))
+                updateFilter(
+                  'dateFrom',
+                  event.target.value,
+                )
               }
             />
 
@@ -202,14 +272,15 @@ export default function SightingsFilters({
                   ? 'La fecha final debe ser igual o posterior a la inicial.'
                   : undefined
               }
+              sx={emptyDateStyles(draftFilters.dateTo)}
               slotProps={{
                 inputLabel: { shrink: true },
               }}
               onChange={(event) =>
-                setDraftFilters((previous) => ({
-                  ...previous,
-                  dateTo: event.target.value,
-                }))
+                updateFilter(
+                  'dateTo',
+                  event.target.value,
+                )
               }
             />
           </Box>
@@ -217,7 +288,7 @@ export default function SightingsFilters({
           {/* Acciones */}
           <Box
             sx={{
-              mt: 3,
+              mt: 4,
               display: 'flex',
               justifyContent: 'flex-end',
               flexWrap: 'wrap',
@@ -236,8 +307,8 @@ export default function SightingsFilters({
               Aplicar filtros
             </Button>
           </Box>
-        </Box>
+        </Card>
       </Collapse>
-    </Card>
+    </Box>
   );
 }
