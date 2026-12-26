@@ -13,43 +13,97 @@ import AdminDashboardPage
 import ResearcherDashboardPage
   from '../researcher/pages/ResearcherDashboardPage';
 
+import { PORTAL_PATHS } from './paths';
+import SectionPlaceholder from '../components/SectionPlaceHolder';
+
 export default function AppRoutes() {
   return (
     <Routes>
-
       {/* Ruta inicial provisional */}
       <Route
         path="/"
-        element={<Navigate to="/admin" replace />}
+        element={
+          <Navigate to={PORTAL_PATHS.admin.dashboard} replace />
+        }
+      />
+
+      <Route
+        path={PORTAL_PATHS.admin.users}
+        element={<SectionPlaceholder title="Gestión de usuarios" />}
+      />
+
+      <Route
+        path={PORTAL_PATHS.admin.blocks}
+        element={<SectionPlaceholder title="Bloqueos" />}
+      />
+
+      <Route
+        path={PORTAL_PATHS.admin.traps}
+        element={<SectionPlaceholder title="Gestión de trampas" />}
+      />
+
+      <Route
+        path={PORTAL_PATHS.admin.discarded}
+        element={<SectionPlaceholder title="Registros descartados" />}
+      />
+
+      <Route
+        path={PORTAL_PATHS.admin.activity}
+        element={<SectionPlaceholder title="Registro de actividad" />}
       />
 
       {/* Área de administración */}
       <Route
-        path="/admin"
+        path={PORTAL_PATHS.admin.dashboard}
         element={
           <PortalLayout role="admin">
             <Outlet />
           </PortalLayout>
         }
       >
-        <Route
-          index
-          element={<AdminDashboardPage />}
-        />
+        <Route index element={<AdminDashboardPage />} />
       </Route>
 
       {/* Área de investigación */}
       <Route
-        path="/researcher"
+        path={PORTAL_PATHS.researcher.dashboard}
         element={
           <PortalLayout role="researcher">
             <Outlet />
           </PortalLayout>
         }
       >
+        <Route index element={<ResearcherDashboardPage />} />
+
         <Route
-          index
-          element={<ResearcherDashboardPage />}
+          path={PORTAL_PATHS.researcher.sightings}
+          element={<SectionPlaceholder title="Avistamientos" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.researcher.map}
+          element={
+            <SectionPlaceholder title="Mapa de avistamientos" />
+          }
+        />
+
+        <Route
+          path={PORTAL_PATHS.researcher.categories}
+          element={
+            <SectionPlaceholder title="Categorías y etiquetas" />
+          }
+        />
+
+        <Route
+          path={PORTAL_PATHS.researcher.statistics}
+          element={<SectionPlaceholder title="Estadísticas" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.researcher.export}
+          element={
+            <SectionPlaceholder title="Exportación de datos" />
+          }
         />
       </Route>
 
@@ -58,7 +112,6 @@ export default function AppRoutes() {
         path="*"
         element={<p>Página no encontrada.</p>}
       />
-
     </Routes>
   );
 }
