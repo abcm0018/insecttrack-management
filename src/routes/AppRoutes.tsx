@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom';
 
 import PortalLayout from '../layouts/PortalLayout';
+import SectionPlaceholder from '../components/SectionPlaceHolder';
 
 import AdminDashboardPage
   from '../admin/pages/AdminDashboardPage';
@@ -14,7 +15,6 @@ import ResearcherDashboardPage
   from '../researcher/pages/ResearcherDashboardPage';
 
 import { PORTAL_PATHS } from './paths';
-import SectionPlaceholder from '../components/SectionPlaceHolder';
 
 export default function AppRoutes() {
   return (
@@ -27,31 +27,6 @@ export default function AppRoutes() {
         }
       />
 
-      <Route
-        path={PORTAL_PATHS.admin.users}
-        element={<SectionPlaceholder title="Gestión de usuarios" />}
-      />
-
-      <Route
-        path={PORTAL_PATHS.admin.blocks}
-        element={<SectionPlaceholder title="Bloqueos" />}
-      />
-
-      <Route
-        path={PORTAL_PATHS.admin.traps}
-        element={<SectionPlaceholder title="Gestión de trampas" />}
-      />
-
-      <Route
-        path={PORTAL_PATHS.admin.discarded}
-        element={<SectionPlaceholder title="Registros descartados" />}
-      />
-
-      <Route
-        path={PORTAL_PATHS.admin.activity}
-        element={<SectionPlaceholder title="Registro de actividad" />}
-      />
-
       {/* Área de administración */}
       <Route
         path={PORTAL_PATHS.admin.dashboard}
@@ -62,6 +37,31 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboardPage />} />
+
+        <Route
+          path={PORTAL_PATHS.admin.users}
+          element={<SectionPlaceholder title="Gestión de usuarios" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.admin.blocks}
+          element={<SectionPlaceholder title="Bloqueos" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.admin.traps}
+          element={<SectionPlaceholder title="Gestión de trampas" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.admin.discarded}
+          element={<SectionPlaceholder title="Registros descartados" />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.admin.activity}
+          element={<SectionPlaceholder title="Registro de actividad" />}
+        />
       </Route>
 
       {/* Área de investigación */}
@@ -82,16 +82,12 @@ export default function AppRoutes() {
 
         <Route
           path={PORTAL_PATHS.researcher.map}
-          element={
-            <SectionPlaceholder title="Mapa de avistamientos" />
-          }
+          element={<SectionPlaceholder title="Mapa de avistamientos" />}
         />
 
         <Route
           path={PORTAL_PATHS.researcher.categories}
-          element={
-            <SectionPlaceholder title="Categorías y etiquetas" />
-          }
+          element={<SectionPlaceholder title="Categorías y etiquetas" />}
         />
 
         <Route
@@ -101,9 +97,7 @@ export default function AppRoutes() {
 
         <Route
           path={PORTAL_PATHS.researcher.export}
-          element={
-            <SectionPlaceholder title="Exportación de datos" />
-          }
+          element={<SectionPlaceholder title="Exportación de datos" />}
         />
       </Route>
 

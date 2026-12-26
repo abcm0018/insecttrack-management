@@ -1,8 +1,12 @@
 import {
   Avatar,
   Box,
+  Button,
   Typography,
 } from '@mui/material';
+
+import { Link as RouterLink } from 'react-router-dom';
+import { PORTAL_PATHS } from '../routes/paths';
 
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 
@@ -47,6 +51,20 @@ export default function Header({ role }: HeaderProps) {
           gap: 1.5,
         }}
       >
+        <Button
+            component={RouterLink}
+            to={
+              role === 'admin'
+                ? PORTAL_PATHS.researcher.dashboard
+                : PORTAL_PATHS.admin.dashboard
+            }
+            variant="outlined"
+            size="small"
+          >
+            {role === 'admin'
+              ? 'Ver investigador'
+              : 'Ver administrador'}
+        </Button>
         <Avatar
           sx={{
             bgcolor: 'primary.light',
