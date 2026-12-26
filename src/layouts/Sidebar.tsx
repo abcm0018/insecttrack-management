@@ -8,20 +8,30 @@ import {
   Divider,
 } from '@mui/material';
 
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import {
+  Link as RouterLink,
+  useLocation,
+} from 'react-router-dom';
 
-import logoInsectTrack from '../assets/images/avispa-white.png';
+import logoInsectTrack
+  from '../assets/images/avispa-white.png';
 
-import { PORTAL_NAVIGATION } from '../config/navigation';
-import { PORTAL_PATHS } from '../routes/paths';
+import { PORTAL_NAVIGATION }
+  from '../config/navigation';
 
-import type { PortalRole } from '../types/portal';
+import { PORTAL_PATHS }
+  from '../routes/paths';
+
+import type { PortalRole }
+  from '../types/portal';
 
 interface SidebarProps {
   role: PortalRole;
 }
 
-export default function Sidebar({ role }: SidebarProps) {
+export default function Sidebar({
+  role,
+}: SidebarProps) {
   const { pathname } = useLocation();
 
   const menuItems = PORTAL_NAVIGATION[role];
@@ -60,6 +70,7 @@ export default function Sidebar({ role }: SidebarProps) {
             justifyContent: 'center',
             width: 42,
             height: 42,
+            flexShrink: 0,
           }}
         >
           <Box
@@ -75,54 +86,64 @@ export default function Sidebar({ role }: SidebarProps) {
           />
         </Box>
 
-        <Typography variant="h3" color="primary.main">
+        <Typography
+          variant="h3"
+          color="primary.main"
+        >
           InsectTrack
         </Typography>
       </Box>
 
       <Divider />
 
-      {/* Perfil */}
-      <Box sx={{ px: 3, pt: 3, pb: 1 }}>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontWeight: 600 }}
-        >
-          {role === 'admin' ? 'Administración' : 'Investigación'}
-        </Typography>
-      </Box>
-
       {/* Menú de navegación */}
-      <List sx={{ px: 2 }}>
-        {menuItems.map(({ label, path, icon: Icon }) => (
-          <ListItemButton
-            key={path}
-            component={RouterLink}
-            to={path}
-            selected={
-              pathname === path ||
-              (path !== dashboardPath &&
-                pathname.startsWith(`${path}/`))
-            }
-            aria-current={pathname === path ? 'page' : undefined}
-            sx={{
-              borderRadius: 2,
-              color: 'primary.main',
-            }}
-          >
-            <ListItemIcon
+      <List
+        component="nav"
+        aria-label="Navegación principal"
+        sx={{
+          px: 2,
+          py: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0.75,
+        }}
+      >
+        {menuItems.map(({ label, path, icon: Icon }) => {
+          const selected =
+            pathname === path ||
+            (
+              path !== dashboardPath &&
+              pathname.startsWith(`${path}/`)
+            );
+
+          return (
+            <ListItemButton
+              key={path}
+              component={RouterLink}
+              to={path}
+              selected={selected}
+              aria-current={
+                pathname === path ? 'page' : undefined
+              }
               sx={{
-                minWidth: 40,
+                borderRadius: 2,
                 color: 'primary.main',
+                minHeight: 48,
               }}
             >
-              <Icon />
-            </ListItemIcon>
+              <ListItemIcon
+                sx={{
+                  minWidth: 36,
+                  color: 'primary.main',
+                }}
+              >
+                <Icon />
+              </ListItemIcon>
 
-            <ListItemText primary={label} />
-          </ListItemButton>
-        ))}
+              <ListItemText primary={label} />
+            </ListItemButton>
+          );
+        })}
       </List>
     </Box>
   );

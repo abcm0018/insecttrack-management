@@ -1,18 +1,18 @@
 export const PORTAL_PATHS = {
-admin: {
+  admin: {
     dashboard: '/admin',
     users: '/admin/users',
-    blocks: '/admin/blocks',
-    traps: '/admin/traps',
     discarded: '/admin/discarded',
     activity: '/admin/activity',
-},
-    researcher: {
+  },
+
+  researcher: {
     dashboard: '/researcher',
     sightings: '/researcher/sightings',
     map: '/researcher/map',
-    categories: '/researcher/categories',
+    traps: '/researcher/traps',
     statistics: '/researcher/statistics',
-    export: '/researcher/export',
+    scientificManagement:
+      '/researcher/scientific-management',
   },
 } as const;
