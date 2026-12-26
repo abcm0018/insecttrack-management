@@ -15,6 +15,7 @@ import ResearcherDashboardPage
   from '../researcher/pages/ResearcherDashboardPage';
 
 import { PORTAL_PATHS } from './paths';
+import SightingsPage from '../researcher/pages/SightingsPage';
 
 export default function AppRoutes() {
   return (
@@ -77,7 +78,7 @@ export default function AppRoutes() {
 
         <Route
           path={PORTAL_PATHS.researcher.sightings}
-          element={<SectionPlaceholder title="Avistamientos" />}
+          element={<SightingsPage />}
         />
 
         <Route
