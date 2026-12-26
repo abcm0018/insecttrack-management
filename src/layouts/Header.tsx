@@ -32,7 +32,7 @@ export default function Header({ role }: HeaderProps) {
       <Typography
         variant="body1"
         color="text.secondary"
-        fontWeight={500}
+        sx={{ fontWeight: 500 }}
       >
         {role === 'admin'
           ? 'Área de administración'
@@ -61,7 +61,7 @@ export default function Header({ role }: HeaderProps) {
         <Box>
           <Typography
             variant="body2"
-            fontWeight={600}
+            sx={{ fontWeight: 600 }}
           >
             {role === 'admin'
               ? 'Administrador'

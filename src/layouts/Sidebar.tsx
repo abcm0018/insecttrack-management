@@ -71,7 +71,7 @@ export default function Sidebar({ role }: SidebarProps) {
         <Typography
           variant="body2"
           color="text.secondary"
-          fontWeight={600}
+          sx={{ fontWeight: 600 }}
         >
           {role === 'admin'
             ? 'Administración'
