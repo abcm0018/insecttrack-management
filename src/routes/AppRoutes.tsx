@@ -21,6 +21,7 @@ import SightingsPage
   from '../researcher/pages/SightingsPage';
 
 import { PORTAL_PATHS } from './paths';
+import SightingDetailPage from '../researcher/pages/SightingDetailPage';
 
 export default function AppRoutes() {
   return (
@@ -95,6 +96,11 @@ export default function AppRoutes() {
         <Route
           path={PORTAL_PATHS.researcher.sightings}
           element={<SightingsPage />}
+        />
+
+        <Route
+          path={PORTAL_PATHS.researcher.sightingDetail}
+          element={<SightingDetailPage />}
         />
 
         <Route

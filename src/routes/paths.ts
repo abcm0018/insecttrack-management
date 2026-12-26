@@ -9,6 +9,7 @@ export const PORTAL_PATHS = {
   researcher: {
     dashboard: '/researcher',
     sightings: '/researcher/sightings',
+    sightingDetail: '/researcher/sightings/:sightingId',
     map: '/researcher/map',
     traps: '/researcher/traps',
     statistics: '/researcher/statistics',
@@ -16,3 +17,9 @@ export const PORTAL_PATHS = {
       '/researcher/scientific-management',
   },
 } as const;
+
+export function getSightingDetailPath(
+  sightingId: string,
+): string {
+  return `${PORTAL_PATHS.researcher.sightings}/${encodeURIComponent(sightingId)}`;
+}

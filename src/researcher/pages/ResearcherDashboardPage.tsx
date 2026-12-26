@@ -1,28 +1,60 @@
-import { Box, Typography } from '@mui/material';
+import {
+  Box,
+  Typography,
+} from '@mui/material';
 
-import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
-import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
-import { mockResearcherDashboard } from '../../mocks/researcherDashborad.mock';
-import DashboardMetricCard from '../../components/DashboardMetricCard';
+import ListAltOutlinedIcon
+  from '@mui/icons-material/ListAltOutlined';
+
+import ScheduleOutlinedIcon
+  from '@mui/icons-material/ScheduleOutlined';
+
+import CheckCircleOutlinedIcon
+  from '@mui/icons-material/CheckCircleOutlined';
+
+import ArchiveOutlinedIcon
+  from '@mui/icons-material/ArchiveOutlined';
+
+import DashboardMetricCard
+  from '../../components/DashboardMetricCard';
 
 import RecentSightingsTable
   from '../components/RecentSightingsTable';
 
-import { mockSightings }
-  from '../../mocks/sightings.mock';
+import useSightings
+  from '../../hooks/useSightings';
 
+import {
+  sortSightings,
+  INITIAL_SORT,
+} from '../utils/sightingSorting';
 
 export default function ResearcherDashboardPage() {
-  const metrics = mockResearcherDashboard;
+  const sightings = useSightings();
 
-  const recentSightings = [...mockSightings]
-  .sort(
-    (a, b) =>
-      Date.parse(b.receivedAt) - Date.parse(a.receivedAt)
-  )
-  .slice(0, 5);
+  const metrics = {
+    total: sightings.length,
+
+    pendingReview: sightings.filter(
+      (item) => item.reviewStatus === 'pending_review',
+    ).length,
+
+    validated: sightings.filter(
+      (item) => item.reviewStatus === 'validated',
+    ).length,
+
+    discarded: sightings.filter(
+      (item) => item.reviewStatus === 'marked_for_discard',
+    ).length,
+  };
+
+  const recentSightings = sortSightings(
+    sightings.filter(
+      (item) =>
+        item.reviewStatus !== 'marked_for_discard',
+    ),
+    INITIAL_SORT,
+  ).slice(0, 5);
 
   return (
     <Box>
@@ -85,9 +117,12 @@ export default function ResearcherDashboardPage() {
           color="error"
         />
       </Box>
+
       {/* Últimos avistamientos */}
       <Box sx={{ mt: 4 }}>
-        <RecentSightingsTable sightings={recentSightings} />
+        <RecentSightingsTable
+          sightings={recentSightings}
+        />
       </Box>
     </Box>
   );

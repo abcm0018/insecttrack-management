@@ -12,8 +12,8 @@ import SightingsFilters
 import SightingsTable
   from '../components/SightingsTable';
 
-import { mockSightings }
-  from '../../mocks/sightings.mock';
+import useSightings
+  from '../../hooks/useSightings';
 
 import {
   filterSightings,
@@ -36,8 +36,10 @@ export default function SightingsPage() {
   const [sort, setSort] =
     useState<SightingSort>(INITIAL_SORT);
 
+  const allSightings = useSightings();
+
   const sightings = sortSightings(
-    filterSightings(mockSightings, filters),
+    filterSightings(allSightings, filters),
     sort,
   );
 

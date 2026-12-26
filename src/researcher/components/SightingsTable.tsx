@@ -1,5 +1,6 @@
 import {
   Chip,
+  Link,
   Table,
   TableBody,
   TableCell,
@@ -8,6 +9,12 @@ import {
   TableRow,
   TableSortLabel,
 } from '@mui/material';
+
+import { Link as RouterLink } from 'react-router-dom';
+
+import {
+  getSightingDetailPath,
+} from '../../routes/paths';
 
 import type {
   SightingSummary,
@@ -129,9 +136,16 @@ export default function SightingsTable({
 
             return (
               <TableRow key={sighting.id} hover>
-                <TableCell>
+              <TableCell>
+                <Link
+                  component={RouterLink}
+                  to={getSightingDetailPath(sighting.id)}
+                  underline="hover"
+                  sx={{ fontWeight: 600 }}
+                >
                   {sighting.id}
-                </TableCell>
+                </Link>
+              </TableCell>
 
                 <TableCell>
                   {dateFormatter.format(

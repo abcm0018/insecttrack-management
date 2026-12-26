@@ -196,6 +196,7 @@ export default function SightingsFilters({
               select
               label="Estado de revisión"
               value={draftFilters.reviewStatus}
+              size="medium"
               onChange={(event) =>
                 updateFilter(
                   'reviewStatus',
@@ -205,7 +206,7 @@ export default function SightingsFilters({
               }
             >
               <MenuItem value="all">
-                Todos
+                Pendientes y validados
               </MenuItem>
 
               <MenuItem value="pending_review">
@@ -225,6 +226,7 @@ export default function SightingsFilters({
               select
               label="Tipo de avistamiento"
               value={draftFilters.type}
+              size="medium"
               onChange={(event) =>
                 updateFilter(
                   'type',
@@ -250,6 +252,7 @@ export default function SightingsFilters({
               type="date"
               label="Fecha desde"
               value={draftFilters.dateFrom}
+              size="medium"
               sx={emptyDateStyles(draftFilters.dateFrom)}
               slotProps={{
                 inputLabel: { shrink: true },
@@ -266,6 +269,7 @@ export default function SightingsFilters({
               type="date"
               label="Fecha hasta"
               value={draftFilters.dateTo}
+              size="medium"
               error={invalidDateRange}
               helperText={
                 invalidDateRange
