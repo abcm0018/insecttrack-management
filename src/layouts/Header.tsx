@@ -1,0 +1,74 @@
+import {
+  Avatar,
+  Box,
+  Typography,
+} from '@mui/material';
+
+import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
+
+import type { PortalRole } from '../types/portal';
+
+interface HeaderProps {
+  role: PortalRole;
+}
+
+export default function Header({ role }: HeaderProps) {
+  return (
+    <Box
+      component="header"
+      sx={{
+        minHeight: 76,
+        px: 4,
+        py: 2,
+        bgcolor: 'background.paper',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      {/* Área actual */}
+      <Typography
+        variant="body1"
+        color="text.secondary"
+        fontWeight={500}
+      >
+        {role === 'admin'
+          ? 'Área de administración'
+          : 'Área de investigación'}
+      </Typography>
+
+      {/* Información del perfil */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+        }}
+      >
+        <Avatar
+          sx={{
+            bgcolor: 'primary.light',
+            color: 'primary.main',
+            width: 42,
+            height: 42,
+          }}
+        >
+          <PersonOutlineOutlinedIcon />
+        </Avatar>
+
+        <Box>
+          <Typography
+            variant="body2"
+            fontWeight={600}
+          >
+            {role === 'admin'
+              ? 'Administrador'
+              : 'Investigador'}
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
